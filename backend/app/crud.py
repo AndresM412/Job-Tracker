@@ -342,6 +342,33 @@ def get_user_by_email(db: Session, email: str):
     return db.query(models.User).filter(models.User.email == email).first()
 
 
+def update_user_profile(
+    db: Session, user: models.User, profile_update: schemas.UserProfilePatch
+) -> models.User:
+    update_data = profile_update.model_dump(exclude_unset=True)
+    current_password = update_data.pop("current_password", None)
+
+    if "email" in update_data:
+        new_email = update_data["email"]
+        if new_email != user.email:
+            if not current_password or not auth.verify_password(
+                current_password, user.hashed_password
+            ):
+                raise PermissionError(
+                    "Current password is required and must be valid to change email"
+                )
+            existing = get_user_by_email(db, new_email)
+            if existing and existing.id != user.id:
+                raise ValueError("Email is already registered")
+
+    for field, value in update_data.items():
+        setattr(user, field, value)
+
+    db.commit()
+    db.refresh(user)
+    return user
+
+
 def delete_user(db: Session, user: models.User):
     db.delete(user)
     db.commit()

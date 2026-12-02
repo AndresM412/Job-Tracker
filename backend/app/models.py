@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Column, String, Integer, Float, Date, DateTime, ForeignKey, Text, func
+from sqlalchemy import Column, String, Integer, Float, Date, DateTime, ForeignKey, Text, Boolean, func, text
 from sqlalchemy.orm import relationship
 from app.database import Base
 
@@ -97,6 +97,20 @@ class User(Base):
     id = Column(String, primary_key=True, index=True)
     email = Column(String, nullable=False, unique=True)
     hashed_password = Column(String, nullable=False)
+    full_name = Column(String(100), nullable=True)
+    target_role = Column(String(100), nullable=True)
+    location = Column(String(100), nullable=True)
+    timezone = Column(String(64), nullable=False, default="UTC", server_default=text("'UTC'"))
+    avatar_url = Column(Text, nullable=True)
+    email_notifications_enabled = Column(
+        Boolean, nullable=False, default=True, server_default=text("true")
+    )
+    streak_reminders_enabled = Column(
+        Boolean, nullable=False, default=True, server_default=text("true")
+    )
+    calendar_reminders_enabled = Column(
+        Boolean, nullable=False, default=True, server_default=text("true")
+    )
 
     jobs = relationship(
         "JobApplication",
