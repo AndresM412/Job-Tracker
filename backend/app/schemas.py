@@ -213,6 +213,22 @@ class JobApplicationResponse(JobApplicationBase):
 
 
 # --- Schemas para Usuario y Auth ---
+import re
+from pydantic import Field, field_validator
+
+_PROFILE_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+_PROFILE_TIMEZONE_RE = re.compile(r"^(UTC|[A-Za-z_]+(?:/[A-Za-z0-9_+\-]+){1,2})$")
+_AVATAR_DATA_URI_RE = re.compile(
+    r"^data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$"
+)
+_MAX_AVATAR_URL_LENGTH = 200_000
+
+
+def _strip_optional_profile_text(value: str | None) -> str | None:
+    if value is None:
+        return None
+    cleaned = value.strip()
+    return cleaned or None
 
 
 class UserBase(BaseModel):
@@ -224,9 +240,86 @@ class UserCreate(UserBase):
     pass
 
 
+class UserProfilePatch(BaseModel):
+    full_name: str | None = Field(default=None, max_length=100)
+    target_role: str | None = Field(default=None, max_length=100)
+    location: str | None = Field(default=None, max_length=100)
+    timezone: str | None = Field(default=None, max_length=64)
+    email: str | None = Field(default=None, max_length=254)
+    current_password: str | None = Field(default=None, max_length=128)
+    avatar_url: str | None = Field(default=None, max_length=_MAX_AVATAR_URL_LENGTH)
+    email_notifications_enabled: bool | None = None
+    streak_reminders_enabled: bool | None = None
+    calendar_reminders_enabled: bool | None = None
+
+    @field_validator("full_name", "target_role", "location", mode="before")
+    @classmethod
+    def normalize_optional_text(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        if not isinstance(value, str):
+            raise ValueError("Value must be a string")
+        return _strip_optional_profile_text(value)
+
+    @field_validator("timezone")
+    @classmethod
+    def validate_timezone(cls, value: str | None) -> str:
+        if value is None:
+            raise ValueError("Timezone cannot be null")
+        cleaned = value.strip()
+        if not _PROFILE_TIMEZONE_RE.match(cleaned):
+            raise ValueError("Invalid IANA timezone format")
+        return cleaned
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, value: str | None) -> str:
+        if value is None:
+            raise ValueError("Email cannot be null")
+        cleaned = value.strip().lower()
+        if not _PROFILE_EMAIL_RE.match(cleaned):
+            raise ValueError("Invalid email format")
+        return cleaned
+
+    @field_validator("avatar_url", mode="before")
+    @classmethod
+    def validate_avatar_url(cls, value: str | None) -> str | None:
+        cleaned = _strip_optional_profile_text(value) if isinstance(value, str) else value
+        if cleaned is None:
+            return None
+        if not isinstance(cleaned, str):
+            raise ValueError("Avatar must be a base64 image data URI")
+        if len(cleaned) > _MAX_AVATAR_URL_LENGTH:
+            raise ValueError("Avatar image exceeds maximum allowed size")
+        if not _AVATAR_DATA_URI_RE.match(cleaned):
+            raise ValueError(
+                "Avatar must be a base64 PNG, JPEG, or WebP data URI"
+            )
+        return cleaned
+
+    @field_validator(
+        "email_notifications_enabled",
+        "streak_reminders_enabled",
+        "calendar_reminders_enabled",
+    )
+    @classmethod
+    def reject_null_booleans(cls, value: bool | None) -> bool:
+        if value is None:
+            raise ValueError("Notification preference cannot be null")
+        return value
+
+
 class UserResponse(BaseModel):
     id: str
     email: str
+    full_name: str | None = None
+    target_role: str | None = None
+    location: str | None = None
+    timezone: str = "UTC"
+    avatar_url: str | None = None
+    email_notifications_enabled: bool = True
+    streak_reminders_enabled: bool = True
+    calendar_reminders_enabled: bool = True
 
     model_config = ConfigDict(from_attributes=True)
 

@@ -17,6 +17,9 @@ import JobFormView from "./components/applications/JobFormView";
 import JobDetailView from "./components/applications/JobDetailView";
 import { CalendarPlaceholderView } from "./components/placeholders/CalendarPlaceholderView";
 import { TargetHubPlaceholderView } from "./components/placeholders/TargetHubPlaceholderView";
+import { ProfileView } from "./components/profile/ProfileView";
+import { type UserProfile, type UserProfilePatchPayload } from "./types/user";
+import * as authApi from "./services/authApi";
 import * as jobsApi from "./services/jobsApi";
 
 type UnauthView = "landing" | "login" | "register";
@@ -35,6 +38,8 @@ function App() {
   const [userEmail, setUserEmail] = useState<string | null>(() =>
     localStorage.getItem("job_tracker_user_email"),
   );
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [isLoadingProfile, setIsLoadingProfile] = useState(false);
 
   const [unauthView, setUnauthView] = useState<UnauthView>(getUnauthViewFromPath);
   const [jobs, setJobs] = useState<JobApplication[]>([]);
@@ -113,11 +118,18 @@ function App() {
   useEffect(() => {
     if (!token) return;
 
-    async function loadJobs() {
+    async function loadDashboardData() {
       try {
         setIsLoading(true);
-        const data = await jobsApi.fetchJobs();
-        setJobs(data);
+        setIsLoadingProfile(true);
+        const [jobsData, profileData] = await Promise.all([
+          jobsApi.fetchJobs(),
+          authApi.fetchProfile(),
+        ]);
+        setJobs(jobsData);
+        setUserProfile(profileData);
+        setUserEmail(profileData.email);
+        localStorage.setItem("job_tracker_user_email", profileData.email);
         setError(null);
       } catch (err: any) {
         if (err?.message === "SESSION_EXPIRED") {
@@ -129,10 +141,11 @@ function App() {
         );
       } finally {
         setIsLoading(false);
+        setIsLoadingProfile(false);
       }
     }
 
-    loadJobs();
+    loadDashboardData();
   }, [token]);
 
   const handleLoginSuccess = (newToken: string, email: string) => {
@@ -151,7 +164,9 @@ function App() {
     localStorage.removeItem("job_tracker_user_email");
     setToken(null);
     setUserEmail(null);
+    setUserProfile(null);
     setJobs([]);
+    setActiveTab("applications");
     if (typeof notice === "string") {
       setAuthNotice(notice);
       if (window.location.pathname !== "/login") {
@@ -323,6 +338,40 @@ function App() {
       title: "Target Companies",
       subtitle: "Curate your wishlist and research prospective companies.",
     },
+    profile: {
+      title: "Profile Settings",
+      subtitle: "Manage your identity, timezone, notification preferences, and account security.",
+    },
+  };
+
+  const handleUpdateProfile = async (
+    payload: UserProfilePatchPayload,
+  ): Promise<UserProfile> => {
+    try {
+      const updated = await authApi.updateProfile(payload);
+      setUserProfile(updated);
+      setUserEmail(updated.email);
+      localStorage.setItem("job_tracker_user_email", updated.email);
+      return updated;
+    } catch (err: any) {
+      if (err?.message === "SESSION_EXPIRED") {
+        handleLogout("Your session has expired due to inactivity. Please log in again.");
+      }
+      throw err;
+    }
+  };
+
+  const handleDeleteAccount = async (): Promise<void> => {
+    try {
+      await authApi.deleteAccount();
+      handleLogout();
+    } catch (err: any) {
+      if (err?.message === "SESSION_EXPIRED") {
+        handleLogout("Your session has expired due to inactivity. Please log in again.");
+        return;
+      }
+      throw err;
+    }
   };
 
   return (
@@ -336,7 +385,10 @@ function App() {
           setFormState(null);
         }}
         applicationCount={jobs.length}
-        userEmail={userEmail || undefined}
+        userEmail={userProfile?.email || userEmail || undefined}
+        userFullName={userProfile?.full_name}
+        userTargetRole={userProfile?.target_role}
+        userAvatarUrl={userProfile?.avatar_url}
         onLogout={() => handleLogout()}
         isOpenMobile={isMobileSidebarOpen}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
@@ -681,6 +733,16 @@ function App() {
 
             {/* Vista 5: Target Companies */}
             {activeTab === "companies" && <TargetHubPlaceholderView />}
+
+            {/* Vista 6: User Profile */}
+            {activeTab === "profile" && (
+              <ProfileView
+                profile={userProfile}
+                isLoading={isLoadingProfile}
+                onUpdateProfile={handleUpdateProfile}
+                onDeleteAccount={handleDeleteAccount}
+              />
+            )}
           </div>
         </main>
       </div>

@@ -11,33 +11,57 @@ from app import models, schemas, crud, auth
 Base.metadata.create_all(bind=engine)
 
 
-def _ensure_extra_job_columns() -> None:
-    """Agrega columnas nuevas de forma idempotente si la BD ya existía (ej. Docker local)."""
+def _ensure_table_columns(table_name: str, extra_columns: dict[str, str]) -> None:
+    """Agrega columnas nuevas a una tabla existente de forma idempotente."""
     inspector = inspect(engine)
-    if "job_applications" not in inspector.get_table_names():
+    if table_name not in inspector.get_table_names():
         return
 
-    existing = {col["name"] for col in inspector.get_columns("job_applications")}
-    extra_columns = {
-        "job_url": "VARCHAR(500)",
-        "priority": "INTEGER NOT NULL DEFAULT 0",
-        "location": "VARCHAR(100)",
-        "work_mode": "VARCHAR(20)",
-        "office_address": "VARCHAR(255)",
-        "office_lat": "FLOAT",
-        "office_lng": "FLOAT",
-    }
-
+    existing = {col["name"] for col in inspector.get_columns(table_name)}
     missing = [(name, ddl) for name, ddl in extra_columns.items() if name not in existing]
     if not missing:
         return
 
     with engine.begin() as conn:
         for col_name, col_ddl in missing:
-            conn.execute(text(f"ALTER TABLE job_applications ADD COLUMN {col_name} {col_ddl}"))
+            conn.execute(text(f"ALTER TABLE {table_name} ADD COLUMN {col_name} {col_ddl}"))
+
+
+def _ensure_extra_job_columns() -> None:
+    """Agrega columnas nuevas a job_applications si la BD ya existía (ej. Docker local)."""
+    _ensure_table_columns(
+        "job_applications",
+        {
+            "job_url": "VARCHAR(500)",
+            "priority": "INTEGER NOT NULL DEFAULT 0",
+            "location": "VARCHAR(100)",
+            "work_mode": "VARCHAR(20)",
+            "office_address": "VARCHAR(255)",
+            "office_lat": "FLOAT",
+            "office_lng": "FLOAT",
+        },
+    )
+
+
+def _ensure_extra_user_columns() -> None:
+    """Agrega columnas de perfil y notificaciones a users si la BD ya existía."""
+    _ensure_table_columns(
+        "users",
+        {
+            "full_name": "VARCHAR(100)",
+            "target_role": "VARCHAR(100)",
+            "location": "VARCHAR(100)",
+            "timezone": "VARCHAR(64) NOT NULL DEFAULT 'UTC'",
+            "avatar_url": "TEXT",
+            "email_notifications_enabled": "BOOLEAN NOT NULL DEFAULT true",
+            "streak_reminders_enabled": "BOOLEAN NOT NULL DEFAULT true",
+            "calendar_reminders_enabled": "BOOLEAN NOT NULL DEFAULT true",
+        },
+    )
 
 
 _ensure_extra_job_columns()
+_ensure_extra_user_columns()
 
 
 def _ensure_initial_timeline_events() -> None:
@@ -294,6 +318,27 @@ def user_login(
 
     access_token = auth.create_access_token(data={"sub": str(db_user.id)})
     return {"access_token": access_token, "token_type": "bearer"}
+
+
+@app.get("/users/me", response_model=schemas.UserResponse)
+def get_current_user_profile(
+    current_user: models.User = Depends(auth.get_current_user),
+):
+    return current_user
+
+
+@app.patch("/users/me", response_model=schemas.UserResponse)
+def update_current_user_profile(
+    profile_update: schemas.UserProfilePatch,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user),
+):
+    try:
+        return crud.update_user_profile(db, current_user, profile_update)
+    except PermissionError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.delete("/users/me")

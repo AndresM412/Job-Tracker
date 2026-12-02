@@ -5,7 +5,8 @@ export type ActiveTab =
   | "applications"
   | "tracker"
   | "calendar"
-  | "companies";
+  | "companies"
+  | "profile";
 
 interface SidebarProps {
   activeTab: ActiveTab;
@@ -14,6 +15,9 @@ interface SidebarProps {
   companyCount?: number;
   calendarCount?: number;
   userEmail?: string;
+  userFullName?: string | null;
+  userTargetRole?: string | null;
+  userAvatarUrl?: string | null;
   onLogout: () => void;
   isOpenMobile?: boolean;
   onCloseMobile?: () => void;
@@ -28,6 +32,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   companyCount = 0,
   calendarCount = 0,
   userEmail,
+  userFullName,
+  userTargetRole,
+  userAvatarUrl,
   onLogout,
   isOpenMobile = false,
   onCloseMobile,
@@ -102,13 +109,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
         }`}
       >
         {/* Cabecera del Sidebar con Logo & Toggle Button */}
-        <div className={`border-b border-outline-variant/20 transition-all ${isCollapsed ? "p-3" : "p-4 sm:p-4.5"}`}>
+        <div
+          className={`border-b border-outline-variant/20 transition-all ${isCollapsed ? "p-3" : "p-4 sm:p-4.5"}`}
+        >
           <div
             className={`flex items-center ${
-              isCollapsed ? "flex-col gap-2.5 justify-center" : "justify-between"
+              isCollapsed
+                ? "flex-col gap-2.5 justify-center"
+                : "justify-between"
             }`}
           >
-            <div className={`flex items-center ${isCollapsed ? "justify-center" : "gap-3 min-w-0"}`}>
+            <div
+              className={`flex items-center ${isCollapsed ? "justify-center" : "gap-3 min-w-0"}`}
+            >
               {/* Emblema JT con glow */}
               <div
                 className="w-10 h-10 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-sm shadow-[0_0_16px_rgba(129,140,248,0.35)] shrink-0"
@@ -119,7 +132,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
               <div
                 className={`min-w-0 flex-1 overflow-hidden whitespace-nowrap transition-all duration-200 ${
-                  isCollapsed ? "max-w-0 opacity-0 pointer-events-none" : "max-w-[160px] opacity-100"
+                  isCollapsed
+                    ? "max-w-0 opacity-0 pointer-events-none"
+                    : "max-w-[160px] opacity-100"
                 }`}
               >
                 <span className="text-sm font-bold text-on-surface tracking-tight leading-tight block truncate">
@@ -157,7 +172,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 className="lg:hidden p-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
                 aria-label="Close sidebar"
               >
-                <span className="material-symbols-outlined text-[20px]">close</span>
+                <span className="material-symbols-outlined text-[20px]">
+                  close
+                </span>
               </button>
             )}
           </div>
@@ -167,7 +184,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="flex-1 px-3 py-4 space-y-1 overflow-y-auto no-scrollbar">
           <div
             className={`px-3 overflow-hidden whitespace-nowrap transition-all duration-200 ${
-              isCollapsed ? "max-h-0 opacity-0 pb-0 pointer-events-none" : "max-h-8 pb-2 opacity-100"
+              isCollapsed
+                ? "max-h-0 opacity-0 pb-0 pointer-events-none"
+                : "max-h-8 pb-2 opacity-100"
             }`}
           >
             <span className="text-[10px] font-mono uppercase tracking-wider text-outline font-semibold">
@@ -175,7 +194,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </span>
           </div>
 
-          <nav role="tablist" aria-label="Main Navigation" className="space-y-1">
+          <nav
+            role="tablist"
+            aria-label="Main Navigation"
+            className="space-y-1"
+          >
             {navItems.map((item) => {
               const isActive = activeTab === item.id;
               return (
@@ -196,7 +219,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 border border-transparent font-medium"
                   }`}
                 >
-                  <div className={`flex items-center ${isCollapsed ? "justify-center" : "gap-3 min-w-0"}`}>
+                  <div
+                    className={`flex items-center ${isCollapsed ? "justify-center" : "gap-3 min-w-0"}`}
+                  >
                     <span
                       className={`material-symbols-outlined text-[20px] transition-colors shrink-0 ${
                         isActive
@@ -209,7 +234,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     </span>
                     <span
                       className={`truncate overflow-hidden whitespace-nowrap transition-all duration-200 ${
-                        isCollapsed ? "max-w-0 opacity-0 pointer-events-none" : "max-w-[120px] opacity-100"
+                        isCollapsed
+                          ? "max-w-0 opacity-0 pointer-events-none"
+                          : "max-w-[120px] opacity-100"
                       }`}
                     >
                       {item.label}
@@ -219,7 +246,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {/* Badges o contadores */}
                   <div
                     className={`flex items-center gap-1.5 shrink-0 overflow-hidden whitespace-nowrap transition-all duration-200 ${
-                      isCollapsed ? "max-w-0 opacity-0 pointer-events-none" : "max-w-[80px] opacity-100"
+                      isCollapsed
+                        ? "max-w-0 opacity-0 pointer-events-none"
+                        : "max-w-[80px] opacity-100"
                     }`}
                   >
                     {item.badgeText && (
@@ -241,69 +270,112 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </div>
 
                   {/* Indicador de badge compacto en modo colapsado */}
-                  {isCollapsed && typeof item.count === "number" && item.count > 0 && (
-                    <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container shadow-[0_0_6px_rgba(129,140,248,0.6)]" />
-                  )}
+                  {isCollapsed &&
+                    typeof item.count === "number" &&
+                    item.count > 0 && (
+                      <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container shadow-[0_0_6px_rgba(129,140,248,0.6)]" />
+                    )}
                 </button>
               );
             })}
           </nav>
         </div>
 
-        {/* Sección Inferior: Widget Motivacional + Usuario + Logout */}
-        <div className="p-3 border-t border-outline-variant/20 space-y-3 bg-surface-container-lowest/50">
-          {/* Card Motivacional */}
+        {/* Sección Inferior: Nota editorial sutil + Perfil libre + Logout */}
+        <div className="px-3 pb-3.5 pt-2.5 border-t border-outline-variant/20 space-y-3">
+          {/* Mensaje sutil sin recuadro */}
           <div
-            className={`rounded-xl bg-surface-container-low border border-outline-variant/30 text-[11px] leading-relaxed relative overflow-hidden transition-all duration-200 ${
-              isCollapsed ? "max-h-0 opacity-0 p-0 border-0 pointer-events-none m-0" : "max-h-40 p-3 opacity-100"
+            className={`border-l-2 border-secondary/45 pl-2.5 overflow-hidden transition-all duration-200 ${
+              isCollapsed
+                ? "max-h-0 opacity-0 border-l-0 pl-0 pointer-events-none m-0"
+                : "max-h-20 py-0.5 opacity-100"
             }`}
           >
-            <div className="flex items-start gap-2.5 whitespace-nowrap">
-              <div className="w-7 h-7 rounded-lg bg-secondary/10 border border-secondary/30 flex items-center justify-center text-secondary shrink-0 mt-0.5">
-                <span className="material-symbols-outlined text-[16px]">
-                  rocket_launch
-                </span>
-              </div>
-              <div className="min-w-0 overflow-hidden">
-                <p className="font-semibold text-on-surface text-xs leading-snug truncate">
-                  Pipeline Telemetry
-                </p>
-                <p className="text-[11px] text-on-surface-variant/80 mt-0.5 truncate">
-                  Stay organized, track feedback, and land your next role.
-                </p>
-              </div>
-            </div>
+            <p className="text-[11px] font-medium text-on-surface-variant/85 leading-snug">
+              Stay organized &amp; track every step.
+            </p>
+            <p className="text-[10px] font-mono text-outline/80 mt-0.5 truncate">
+              Your job search telemetry
+            </p>
           </div>
 
-          {/* Perfil de Usuario y Logout */}
+          {/* Perfil de Usuario (sin recuadro: solo avatar, nombre y cargo) + Logout */}
           <div
-            className={`flex items-center rounded-xl bg-surface-container-low/70 border border-outline-variant/20 ${
-              isCollapsed ? "flex-col gap-2 p-2 justify-center" : "justify-between p-2"
+            className={`flex items-center ${
+              isCollapsed
+                ? "flex-col gap-2.5 justify-center"
+                : "justify-between gap-1.5"
             }`}
           >
-            <div
-              className={`flex items-center min-w-0 ${
-                isCollapsed ? "justify-center" : "gap-2.5 pr-2"
-              }`}
-              title={userEmail}
+            <button
+              type="button"
+              data-testid="tab-profile"
+              aria-label="Open profile settings"
+              aria-current={activeTab === "profile" ? "page" : undefined}
+              onClick={() => {
+                onTabChange("profile");
+                onCloseMobile?.();
+              }}
+              className={`group flex items-center min-w-0 text-left rounded-xl transition-colors cursor-pointer ${
+                isCollapsed
+                  ? "justify-center p-1"
+                  : "gap-2.5 px-1.5 py-1 flex-1"
+              } hover:bg-surface-container-low/60`}
+              title={
+                userFullName
+                  ? `${userFullName}${userTargetRole ? ` — ${userTargetRole}` : ""}`
+                  : userEmail || "Profile"
+              }
             >
-              <div className="w-8 h-8 rounded-full bg-primary-container/20 border border-primary-container/40 flex items-center justify-center text-primary-container font-semibold text-xs shrink-0">
-                {userInitial}
+              <div
+                className={`w-9 h-9 rounded-full bg-primary-container/20 border flex items-center justify-center text-primary-container font-semibold text-xs shrink-0 overflow-hidden transition-colors ${
+                  activeTab === "profile"
+                    ? "border-primary ring-2 ring-primary/25"
+                    : "border-primary-container/40 group-hover:border-primary/60"
+                }`}
+              >
+                {userAvatarUrl ? (
+                  <img
+                    src={userAvatarUrl}
+                    alt={userFullName || userEmail || "User avatar"}
+                    data-testid="sidebar-avatar-img"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span data-testid="sidebar-avatar-initial">
+                    {(
+                      userFullName?.trim()?.[0] ||
+                      userInitial ||
+                      "U"
+                    ).toUpperCase()}
+                  </span>
+                )}
               </div>
               <div
                 className={`min-w-0 overflow-hidden whitespace-nowrap transition-all duration-200 ${
-                  isCollapsed ? "max-w-0 opacity-0 pointer-events-none" : "max-w-[130px] opacity-100"
+                  isCollapsed
+                    ? "max-w-0 opacity-0 pointer-events-none"
+                    : "max-w-[138px] opacity-100"
                 }`}
               >
-                <p className="text-xs font-semibold text-on-surface truncate">
-                  {userEmail || "User"}
+                <p
+                  data-testid="sidebar-user-name"
+                  className={`text-xs font-semibold truncate transition-colors ${
+                    activeTab === "profile"
+                      ? "text-primary"
+                      : "text-on-surface group-hover:text-primary"
+                  }`}
+                >
+                  {userFullName || userEmail || "User"}
                 </p>
-                <p className="text-[10px] text-outline font-mono flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-secondary inline-block" />
-                  Signed in
+                <p
+                  data-testid="sidebar-user-role"
+                  className="text-[11px] text-on-surface-variant/75 truncate"
+                >
+                  {userTargetRole || "Set target role"}
                 </p>
               </div>
-            </div>
+            </button>
 
             <button
               type="button"
