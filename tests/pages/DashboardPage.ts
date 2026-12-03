@@ -156,6 +156,7 @@ export class DashboardPage {
 
   async goto() {
     await this.page.goto('/');
+    await this.logoutButton.waitFor({ state: 'visible' });
   }
 
   async openAddApplication() {
@@ -171,9 +172,8 @@ export class DashboardPage {
 
   async addJob(job: JobData) {
     if (!(await this.companyInput.isVisible())) {
-      if (await this.openAddApplicationButton.isVisible()) {
-        await this.openAddApplicationButton.click();
-      }
+      await this.openAddApplicationButton.waitFor({ state: 'visible' });
+      await this.openAddApplicationButton.click();
       await this.companyInput.waitFor({ state: 'visible' });
     }
     await this.companyInput.fill(job.company);

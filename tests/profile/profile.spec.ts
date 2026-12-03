@@ -27,6 +27,12 @@ async function createIsolatedSession(
   expect(loginRes.ok()).toBeTruthy();
   const { access_token: token } = await loginRes.json();
 
+  const patchRes = await request.patch(`${API_URL}/users/me`, {
+    headers: { Authorization: `Bearer ${token}` },
+    data: { onboarding_completed: true },
+  });
+  expect(patchRes.ok()).toBeTruthy();
+
   await page.addInitScript(
     ({ token, email }) => {
       window.localStorage.setItem('job_tracker_token', token);

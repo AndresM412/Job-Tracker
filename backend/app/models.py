@@ -111,6 +111,9 @@ class User(Base):
     calendar_reminders_enabled = Column(
         Boolean, nullable=False, default=True, server_default=text("true")
     )
+    onboarding_completed = Column(
+        Boolean, nullable=False, default=False, server_default=text("false")
+    )
 
     jobs = relationship(
         "JobApplication",

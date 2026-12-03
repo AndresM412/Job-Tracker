@@ -90,7 +90,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
             </span>
           </div>
           <h1 className="text-2xl font-bold font-sans text-on-surface tracking-tight mb-1.5">
-            Job Tracker
+            BriefBulb
           </h1>
           <p
             key={isRegister ? "register" : "login"}

@@ -9,6 +9,7 @@ export interface UserProfile {
   email_notifications_enabled: boolean;
   streak_reminders_enabled: boolean;
   calendar_reminders_enabled: boolean;
+  onboarding_completed: boolean;
 }
 
 export interface UserProfilePatchPayload {
@@ -22,4 +23,5 @@ export interface UserProfilePatchPayload {
   email_notifications_enabled?: boolean;
   streak_reminders_enabled?: boolean;
   calendar_reminders_enabled?: boolean;
+  onboarding_completed?: boolean;
 }
