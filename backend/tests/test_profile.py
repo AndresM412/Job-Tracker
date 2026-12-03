@@ -31,6 +31,7 @@ def test_get_profile_returns_defaults_without_password_leak(client):
     assert data["email_notifications_enabled"] is True
     assert data["streak_reminders_enabled"] is True
     assert data["calendar_reminders_enabled"] is True
+    assert data["onboarding_completed"] is False
     assert "password" not in data
     assert "hashed_password" not in data
 
@@ -59,6 +60,7 @@ def test_patch_profile_partial_update_preserves_existing_fields(client):
         json={
             "target_role": "Senior SDET",
             "streak_reminders_enabled": False,
+            "onboarding_completed": True,
         },
         headers=headers,
     )
@@ -71,6 +73,7 @@ def test_patch_profile_partial_update_preserves_existing_fields(client):
     assert second_data["email_notifications_enabled"] is True
     assert second_data["streak_reminders_enabled"] is False
     assert second_data["calendar_reminders_enabled"] is True
+    assert second_data["onboarding_completed"] is True
 
 
 def test_patch_profile_email_requires_valid_current_password(client):
@@ -174,12 +177,13 @@ def test_patch_profile_rejects_invalid_fields_and_null_non_nullable(client):
         {"timezone": "America/Bogota/Extra/Segment"},
         {"email": None},
         {"email": "not-an-email"},
-        {"full_name": "X" * 101},
-        {"target_role": "Y" * 101},
+        {"full_name": "X" * 36},
+        {"target_role": "Y" * 51},
         {"location": "Z" * 101},
         {"email_notifications_enabled": None},
         {"streak_reminders_enabled": None},
         {"calendar_reminders_enabled": None},
+        {"onboarding_completed": None},
     ]:
         res = client.patch("/users/me", json=bad_payload, headers=headers)
         assert res.status_code == 422

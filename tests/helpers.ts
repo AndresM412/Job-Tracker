@@ -20,7 +20,16 @@ export async function getAuthToken(request: APIRequestContext): Promise<string> 
   });
 
   const data = await response.json();
-  return data.access_token;
+  const token = data.access_token;
+
+  if (token) {
+    await request.patch(`${API_URL}/users/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+      data: { onboarding_completed: true },
+    });
+  }
+
+  return token;
 }
 
 export async function clearAllJobs(request: APIRequestContext) {
@@ -60,6 +69,29 @@ export async function setupAuthenticatedSession(page: Page, request: APIRequestC
 
   // Limpiar todos los trabajos previos del usuario
   await clearAllJobs(request);
+}
+
+export async function createOnboardedUser(
+  request: APIRequestContext,
+  email: string,
+  password: string = 'Password123!',
+) {
+  await request.post(`${API_URL}/register`, {
+    data: { email, password },
+  });
+
+  const loginResponse = await request.post(`${API_URL}/login`, {
+    form: { username: email, password },
+  });
+  if (!loginResponse.ok()) return;
+
+  const { access_token: token } = await loginResponse.json();
+  if (!token) return;
+
+  await request.patch(`${API_URL}/users/me`, {
+    headers: { Authorization: `Bearer ${token}` },
+    data: { onboarding_completed: true },
+  });
 }
 
 export async function deleteUserByCredentials(

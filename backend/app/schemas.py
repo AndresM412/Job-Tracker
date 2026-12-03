@@ -241,8 +241,8 @@ class UserCreate(UserBase):
 
 
 class UserProfilePatch(BaseModel):
-    full_name: str | None = Field(default=None, max_length=100)
-    target_role: str | None = Field(default=None, max_length=100)
+    full_name: str | None = Field(default=None, max_length=35)
+    target_role: str | None = Field(default=None, max_length=50)
     location: str | None = Field(default=None, max_length=100)
     timezone: str | None = Field(default=None, max_length=64)
     email: str | None = Field(default=None, max_length=254)
@@ -251,6 +251,7 @@ class UserProfilePatch(BaseModel):
     email_notifications_enabled: bool | None = None
     streak_reminders_enabled: bool | None = None
     calendar_reminders_enabled: bool | None = None
+    onboarding_completed: bool | None = None
 
     @field_validator("full_name", "target_role", "location", mode="before")
     @classmethod
@@ -301,11 +302,12 @@ class UserProfilePatch(BaseModel):
         "email_notifications_enabled",
         "streak_reminders_enabled",
         "calendar_reminders_enabled",
+        "onboarding_completed",
     )
     @classmethod
     def reject_null_booleans(cls, value: bool | None) -> bool:
         if value is None:
-            raise ValueError("Notification preference cannot be null")
+            raise ValueError("Boolean preference cannot be null")
         return value
 
 
@@ -320,6 +322,7 @@ class UserResponse(BaseModel):
     email_notifications_enabled: bool = True
     streak_reminders_enabled: bool = True
     calendar_reminders_enabled: bool = True
+    onboarding_completed: bool = True
 
     model_config = ConfigDict(from_attributes=True)
 

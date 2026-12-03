@@ -177,12 +177,12 @@ export const LandingView: React.FC<LandingViewProps> = ({
           >
             <div className="w-8 h-8 rounded-lg bg-surface-container border border-outline-variant group-hover:border-primary-container/60 flex items-center justify-center shadow-[0_0_15px_rgba(129,140,248,0.2)] transition-all">
               <span className="font-mono text-sm font-bold text-primary-container">
-                JT
+                BB
               </span>
             </div>
             <div className="flex items-center gap-2">
               <span className="font-bold text-on-surface tracking-tight text-base">
-                Job Tracker
+                BriefBulb
               </span>
               <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider bg-surface-container text-primary-container border border-primary-container/30">
                 v1.0
@@ -564,13 +564,13 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <div className="text-center max-w-2xl mx-auto mb-10">
                 <div className="text-xs font-mono uppercase tracking-wider text-primary-container font-semibold mb-2 flex items-center justify-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse" />
-                  <span>Explore Job Tracker</span>
+                  <span>Explore BriefBulb</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white mb-2">
                   Experience the difference
                 </h2>
                 <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed">
-                  Choose how you want to discover Job Tracker: test the live interactive workspace right now, or walk through our 4-step tracking methodology.
+                  Choose how you want to discover BriefBulb: test the live interactive workspace right now, or walk through our 4-step tracking methodology.
                 </p>
               </div>
 
@@ -733,7 +733,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 <span>Live Interactive Sandbox • No Login Needed</span>
               </div>
               <h2 className="text-3xl sm:text-4xl font-bold text-white mb-3">
-                Experience Job Tracker in Action
+                Experience BriefBulb in Action
               </h2>
               <p className="text-sm text-on-surface-variant leading-relaxed">
                 Filter by status, search by role or company, and see how sample
@@ -874,7 +874,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 <span>Structured Job Search Framework</span>
               </div>
               <h2 className="text-3xl sm:text-4xl font-bold text-white mb-3">
-                How Job Tracker Works
+                How BriefBulb Works
               </h2>
               <p className="text-sm text-on-surface-variant leading-relaxed">
                 Four intuitive steps to take your job search from messy notes and
@@ -1020,9 +1020,9 @@ export const LandingView: React.FC<LandingViewProps> = ({
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
             <div className="w-7 h-7 rounded-lg bg-surface-container border border-outline-variant flex items-center justify-center font-mono text-xs font-bold text-primary-container">
-              JT
+              BB
             </div>
-            <span className="font-bold text-sm text-white">Job Tracker</span>
+            <span className="font-bold text-sm text-white">BriefBulb</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-6 text-xs text-on-surface-variant">
@@ -1074,7 +1074,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
         </div>
 
         <div className="max-w-7xl mx-auto px-6 mt-4 pt-4 border-t border-outline-variant/30 text-center text-xs font-mono text-outline">
-          © 2026 Job Tracker. Focused workspaces for modern career management.
+          © 2026 BriefBulb. Focused workspaces for modern career management.
         </div>
       </footer>
     </div>

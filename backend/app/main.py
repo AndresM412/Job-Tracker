@@ -56,6 +56,7 @@ def _ensure_extra_user_columns() -> None:
             "email_notifications_enabled": "BOOLEAN NOT NULL DEFAULT true",
             "streak_reminders_enabled": "BOOLEAN NOT NULL DEFAULT true",
             "calendar_reminders_enabled": "BOOLEAN NOT NULL DEFAULT true",
+            "onboarding_completed": "BOOLEAN NOT NULL DEFAULT true",
         },
     )
 

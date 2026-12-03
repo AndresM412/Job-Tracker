@@ -10,6 +10,7 @@ import DateRangeDropdown, { type DateRange } from "./components/applications/fil
 import SearchBar from "./components/applications/filters/SearchBar";
 import SortControl, { type SortOrder } from "./components/applications/filters/SortControl";
 import { AuthView } from "./components/auth/AuthView";
+import { WelcomeView } from "./components/auth/WelcomeView";
 import { LandingView } from "./components/landing/LandingView";
 import { Sidebar, type ActiveTab } from "./components/dashboard/Sidebar";
 import { DashboardView } from "./components/dashboard/DashboardView";
@@ -196,6 +197,44 @@ function App() {
     );
   }
 
+  const handleUpdateProfile = async (
+    payload: UserProfilePatchPayload,
+  ): Promise<UserProfile> => {
+    try {
+      const updated = await authApi.updateProfile(payload);
+      setUserProfile(updated);
+      setUserEmail(updated.email);
+      localStorage.setItem("job_tracker_user_email", updated.email);
+      return updated;
+    } catch (err: any) {
+      if (err?.message === "SESSION_EXPIRED") {
+        handleLogout("Your session has expired due to inactivity. Please log in again.");
+      }
+      throw err;
+    }
+  };
+
+  if (isLoadingProfile && !userProfile) {
+    return (
+      <div
+        data-testid="app-loading"
+        className="min-h-screen w-full bg-surface flex items-center justify-center text-sm text-on-surface-variant"
+      >
+        Loading your workspace...
+      </div>
+    );
+  }
+
+  if (userProfile && !userProfile.onboarding_completed) {
+    return (
+      <WelcomeView
+        profile={userProfile}
+        onComplete={handleUpdateProfile}
+        onLogout={() => handleLogout()}
+      />
+    );
+  }
+
   async function addJob(newJob: JobApplication) {
     try {
       const { id: _id, ...jobData } = newJob;
@@ -344,23 +383,6 @@ function App() {
     },
   };
 
-  const handleUpdateProfile = async (
-    payload: UserProfilePatchPayload,
-  ): Promise<UserProfile> => {
-    try {
-      const updated = await authApi.updateProfile(payload);
-      setUserProfile(updated);
-      setUserEmail(updated.email);
-      localStorage.setItem("job_tracker_user_email", updated.email);
-      return updated;
-    } catch (err: any) {
-      if (err?.message === "SESSION_EXPIRED") {
-        handleLogout("Your session has expired due to inactivity. Please log in again.");
-      }
-      throw err;
-    }
-  };
-
   const handleDeleteAccount = async (): Promise<void> => {
     try {
       await authApi.deleteAccount();
@@ -373,6 +395,8 @@ function App() {
       throw err;
     }
   };
+
+  const contentMaxWidthClass = isSidebarCollapsed ? "max-w-[1536px]" : "max-w-7xl";
 
   return (
     <div className="min-h-screen bg-surface font-sans text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container flex">
@@ -405,7 +429,9 @@ function App() {
         {/* Barra Superior del Contenido (oculta en vista detalle para aprovechar toda la pantalla sin scroll) */}
         {!selectedJobDetail && (
           <header className="sticky top-0 z-30 bg-surface-container-lowest/85 backdrop-blur-xl border-b border-outline-variant/30 px-6 py-4">
-            <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+            <div
+              className={`${contentMaxWidthClass} mx-auto flex items-center justify-between gap-4 transition-[max-width] duration-200 ease-out`}
+            >
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   type="button"
@@ -451,7 +477,7 @@ function App() {
         {/* Contenido Principal de las Vistas (con soporte elástico para pantallas grandes y portátiles) */}
         <main className="flex-1 w-full bg-surface flex flex-col min-h-0">
           <div
-            className={`max-w-7xl mx-auto w-full flex-1 flex flex-col min-h-0 ${
+            className={`${contentMaxWidthClass} mx-auto w-full flex-1 flex flex-col min-h-0 transition-[max-width] duration-200 ease-out ${
               selectedJobDetail ? "px-4 sm:px-6 py-2 sm:py-2.5" : "px-6 py-6"
             }`}
           >
@@ -746,8 +772,6 @@ function App() {
           </div>
         </main>
       </div>
-
-
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { AuthPage } from '../pages/AuthPage';
 import { DashboardPage } from '../pages/DashboardPage';
-import { deleteUserByCredentials } from '../helpers';
+import { createOnboardedUser, deleteUserByCredentials } from '../helpers';
 
 test.describe('Flujos de Autenticación E2E', () => {
   let createdUser: { email: string; password: string } | null = null;
@@ -13,7 +13,10 @@ test.describe('Flujos de Autenticación E2E', () => {
     }
   });
 
-  test('el usuario puede registrarse desde la UI y acceder al dashboard', async ({ page }) => {
+  test('el usuario puede registrarse desde la UI, completar bienvenida y acceder al dashboard', async ({
+    page,
+    browserName,
+  }) => {
     const auth = new AuthPage(page);
     const dashboard = new DashboardPage(page);
 
@@ -26,9 +29,62 @@ test.describe('Flujos de Autenticación E2E', () => {
     // ACT: registramos a través del Page Object
     await auth.register(uniqueEmail, password);
 
-    // ASSERT: accede al dashboard
+    // ASSERT: aparece la vista de bienvenida de 3 slides para usuarios recién registrados
+    const welcomeView = page.getByTestId('welcome-view');
+    await expect(welcomeView).toBeVisible();
+    await expect(page.getByTestId('welcome-slide-1')).toBeVisible();
+
+    await page.getByTestId('welcome-next-btn').click({ force: browserName === 'webkit' });
+    await expect(page.getByTestId('welcome-slide-2')).toBeVisible();
+
+    await page.getByTestId('welcome-next-btn').click({ force: browserName === 'webkit' });
+    await expect(page.getByTestId('welcome-slide-3')).toBeVisible();
+    await expect(page.getByTestId('welcome-timezone-input')).not.toHaveValue('');
+
+    await page.getByTestId('welcome-full-name-input').fill('Camila QA');
+    await page.getByTestId('welcome-target-role-input').fill('SDET');
+    await page.getByTestId('welcome-location-input').fill('Bogotá');
+    await page.getByTestId('welcome-submit-btn').click({ force: browserName === 'webkit' });
+
+    // ASSERT: cierra bienvenida, accede al dashboard y refleja datos en Sidebar
+    await expect(welcomeView).not.toBeVisible();
+    await expect(dashboard.logoutButton).toBeVisible();
+    await expect(page.getByTestId('sidebar-user-name')).toHaveText('Camila QA');
+    await expect(page.getByTestId('sidebar-user-role')).toHaveText('SDET');
+
+    // Al recargar, la bienvenida no vuelve a mostrarse
+    await page.reload();
+    await expect(dashboard.logoutButton).toBeVisible();
+    await expect(welcomeView).not.toBeVisible();
+  });
+
+  test('el usuario recién registrado puede omitir la bienvenida con Skip setup', async ({
+    page,
+    browserName,
+  }) => {
+    const auth = new AuthPage(page);
+    const dashboard = new DashboardPage(page);
+
+    await auth.goto();
+
+    const uniqueEmail = `qa_skip_${Date.now()}@example.com`;
+    const password = 'Password123!';
+    createdUser = { email: uniqueEmail, password };
+
+    await auth.register(uniqueEmail, password);
+
+    const welcomeView = page.getByTestId('welcome-view');
+    await expect(welcomeView).toBeVisible();
+    await expect(page.getByTestId('welcome-slide-1')).toBeVisible();
+    await page.getByTestId('welcome-skip-btn').click({ force: browserName === 'webkit' });
+
+    await expect(welcomeView).not.toBeVisible();
     await expect(dashboard.logoutButton).toBeVisible();
     await expect(page.getByText(uniqueEmail)).toBeVisible();
+
+    await page.reload();
+    await expect(dashboard.logoutButton).toBeVisible();
+    await expect(welcomeView).not.toBeVisible();
   });
 
   test('el usuario puede iniciar sesión con credenciales válidas', async ({ page, request }) => {
@@ -39,10 +95,8 @@ test.describe('Flujos de Autenticación E2E', () => {
     const password = 'Password123!';
     createdUser = { email, password };
 
-    // Asegurar que el usuario de pruebas exista en el backend
-    await request.post('http://127.0.0.1:8000/register', {
-      data: { email, password },
-    });
+    // Asegurar que el usuario de pruebas exista y ya haya pasado onboarding
+    await createOnboardedUser(request, email, password);
 
     await auth.goto();
 
@@ -77,9 +131,7 @@ test.describe('Flujos de Autenticación E2E', () => {
     const password = 'Password123!';
     createdUser = { email, password };
 
-    await request.post('http://127.0.0.1:8000/register', {
-      data: { email, password },
-    });
+    await createOnboardedUser(request, email, password);
 
     await auth.goto();
     await auth.login(email, password);

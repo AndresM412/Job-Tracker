@@ -122,12 +122,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div
               className={`flex items-center ${isCollapsed ? "justify-center" : "gap-3 min-w-0"}`}
             >
-              {/* Emblema JT con glow */}
+              {/* Emblema BB con glow */}
               <div
                 className="w-10 h-10 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-sm shadow-[0_0_16px_rgba(129,140,248,0.35)] shrink-0"
-                title="Job Tracker Command Center"
+                title="BriefBulb Command Center"
               >
-                JT
+                BB
               </div>
 
               <div
@@ -138,7 +138,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 }`}
               >
                 <span className="text-sm font-bold text-on-surface tracking-tight leading-tight block truncate">
-                  Job Tracker
+                  BriefBulb
                 </span>
                 <div className="flex items-center mt-0.5">
                   <span className="px-1.5 py-0.5 rounded-full bg-surface-container-high text-primary font-mono text-[9px] font-semibold tracking-wider uppercase">
@@ -380,7 +380,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={onLogout}
-              title="Log out of Job Tracker"
+              title="Log out of BriefBulb"
               className="p-1.5 rounded-lg text-outline hover:text-error hover:bg-error-container/20 transition-all cursor-pointer shrink-0"
               aria-label="Log Out"
             >

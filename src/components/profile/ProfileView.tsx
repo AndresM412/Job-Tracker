@@ -511,7 +511,7 @@ export function ProfileView({
                       </label>
                       <CharacterCounter
                         current={fullName.length}
-                        max={100}
+                        max={35}
                         testId="profile-name-counter"
                       />
                     </div>
@@ -519,7 +519,7 @@ export function ProfileView({
                       id="profile-full-name"
                       data-testid="profile-full-name-input"
                       type="text"
-                      maxLength={100}
+                      maxLength={35}
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g. Andrés Mendoza"
@@ -537,7 +537,7 @@ export function ProfileView({
                       </label>
                       <CharacterCounter
                         current={targetRole.length}
-                        max={100}
+                        max={50}
                         testId="profile-role-counter"
                       />
                     </div>
@@ -545,7 +545,7 @@ export function ProfileView({
                       id="profile-target-role"
                       data-testid="profile-target-role-input"
                       type="text"
-                      maxLength={100}
+                      maxLength={50}
                       value={targetRole}
                       onChange={(e) => setTargetRole(e.target.value)}
                       placeholder="e.g. QA Automation Engineer"
