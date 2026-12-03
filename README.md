@@ -1,15 +1,15 @@
-# Job Tracker 🎯
+# BriefBulb 💡 *(Job Tracker)*
 
 [![Playwright Tests](https://github.com/AndresM412/Job-Tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/AndresM412/Job-Tracker/actions/workflows/ci.yml)
-![Playwright Tests](https://img.shields.io/badge/playwright-162%20tests%20passing-green?logo=playwright&logoColor=white)
-![Pytest Backend](https://img.shields.io/badge/pytest-30%20tests%20passing-green?logo=pytest&logoColor=white)
+![Playwright Tests](https://img.shields.io/badge/playwright-177%20tests%20passing-green?logo=playwright&logoColor=white)
+![Pytest Backend](https://img.shields.io/badge/pytest-37%20tests%20passing-green?logo=pytest&logoColor=white)
 ![React](https://img.shields.io/badge/react-19-61dafb?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/typescript-6-blue?logo=typescript&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/fastapi-0.115-009688?logo=fastapi&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/postgresql-18-336791?logo=postgresql&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/tailwindcss-v4-38bdf8?logo=tailwindcss&logoColor=white)
 
-A full-stack, production-grade web application designed to help tech professionals track, organize, and analyze their job applications. Built with **FastAPI**, **React 19**, **PostgreSQL 18**, **Leaflet**, and automated end-to-end with **Playwright (POM)** and **Pytest**.
+A full-stack, production-grade web application (**BriefBulb**) designed to help tech professionals track, organize, and analyze their job applications. Built with **FastAPI**, **React 19**, **PostgreSQL 18**, **Leaflet**, and automated end-to-end with **Playwright (POM)** and **Pytest**.
 
 ---
 
@@ -28,7 +28,7 @@ A full-stack, production-grade web application designed to help tech professiona
 
 ## 📖 Overview
 
-Spreadsheets are unstructured, difficult to query, and offer zero actionable insights during a high-stakes job search. **Job Tracker** solves this problem by delivering a modern **"Command Center"** workspace where candidates can:
+Spreadsheets are unstructured, difficult to query, and offer zero actionable insights during a high-stakes job search. **BriefBulb** solves this problem by delivering a modern **"Command Center"** workspace where candidates can:
 1. Centralize job postings with full-screen Master-Detail inspection (`JobDetailView` & `JobFormView`), compensation ranges, priority stars, work modes, and interactive office geolocation.
 2. Track stage progression chronologically with an automated **Timeline & Milestones** audit trail (`Applied`, `Interview`, `Offer`, `Rejected`).
 3. Maintain structured, searchable **Modular Notes** and formatted **Job Descriptions** with unified in-situ read/edit modals.
@@ -40,7 +40,9 @@ Spreadsheets are unstructured, difficult to query, and offer zero actionable ins
 
 - **🌐 Modular Landing Page & Interactive Sandbox:** Three-tab public showcase (`Overview`, `Live Sandbox` with interactive telemetry, and 4-step `How It Works`) synced with the HTML5 History API (`pushState` / `popstate`) for `/login`, `/register`, and native browser Back/Forward navigation.
 - **🔒 Multi-Tenant JWT Authentication & Cascade Self-Deletion:** Strict per-user isolation with non-nullable `user_id` foreign keys, tabbed `AuthView` (`tab-login` / `tab-register`) with password visibility toggles, `bcrypt` hashing (4.0.1), and a secure `DELETE /users/me` endpoint with SQLAlchemy `cascade="all, delete-orphan"` purging all related applications, notes, and timeline events.
-- **🧭 Command Center Layout (`Sidebar` & `DashboardView`):** Collapsible navigation sidebar (`200ms ease-out` width transition), executive `DashboardView` telemetry overview, and skeleton loading states (`animate-pulse`) matching real card/table geometries.
+- **✨ 3-Slide Interactive Onboarding (`WelcomeView` & Mascot Lux):** First-time registered users (`onboarding_completed = false`) are greeted by **Lux**, BriefBulb's official mascot (`src/assets/lux/`), across two animated story slides (with `prefers-reduced-motion` static fallback) and a live-preview profile setup slide (`full_name`, `target_role`, `location`, `timezone`) with a `Skip setup` option.
+- **👤 Full-Screen User Profile (`ProfileView` & `ConfirmDeleteAccountModal`):** Two-column Read/Edit workspace accessible from the `Sidebar` footer (`tab-profile`), featuring client-side `<canvas>` avatar cropping & compression (`256×256` PNG/JPEG/WebP anti-XSS in `imageUtils.ts`), character-capped inputs (`full_name` max 35, `target_role` max 50, `location` max 100), timezone & notification preferences, `current_password`-verified email changes (`GET`/`PATCH /users/me`), and cascade account deletion.
+- **🧭 Command Center Layout (`Sidebar` & `DashboardView`):** Collapsible navigation sidebar (`200ms ease-out` width transition) with dynamic main container expansion (`max-w-7xl` expanded → `max-w-[1536px]` collapsed), executive `DashboardView` telemetry overview, and skeleton loading states (`animate-pulse`) matching real card/table geometries.
 - **📋 Dual View Mode (`Cards` vs. `Table`) & Rich Toolbar Filters:**
   - Persistent view switcher (`localStorage`) between infinite-scroll Cards (6 per batch) and structured paginated `JobTable` (6 rows per page).
   - Single-row filter toolbar featuring live text search, `StatusDropdown` with counts, visual calendar `DateRangeDropdown` (two-click range selection & presets), `PriorityDropdown`, `LocationFilterDropdown` (work mode & location), and `SortControl` defaulting to LIFO (*Recently added*).
@@ -66,28 +68,30 @@ The testing strategy follows the **Testing Pyramid** to ensure maximum reliabili
 
 ```
        / \
-      / E2E \         162 Playwright Executions (54 Specs × 3 Browsers)
+      / E2E \         177 Playwright Executions (59 Specs × 3 Browsers)
      /-------\        Chromium, Firefox, WebKit · Page Object Model (POM)
     /   API   \       Contract, Cascade Delete & Multi-Tenancy Isolation
    /-----------\
-  /    UNIT     \     30 Pytest Tests (FastAPI + SQLite In-Memory)
- /---------------\    Auth, XSS URL sanitization, Notes, Timeline & Limits
+  /    UNIT     \     37 Pytest Tests (FastAPI + SQLite In-Memory)
+ /---------------\    Auth, Profile, XSS URL sanitization, Notes & Timeline
 ```
 
 ### 1. Base Layer: Backend Integration & Unit Tests (Pytest)
 - **Engine:** Pytest running against an isolated in-memory SQLite database (`conftest.py`).
-- **Coverage (30/30 tests green):**
+- **Coverage (37/37 tests green):**
   - `test_auth.py` (6 tests): Registration, duplicate email guard, JWT issuance, invalid credentials, and `DELETE /users/me` cascade purge.
   - `test_jobs.py` (9 tests): CRUD, partial `PATCH` preservation, priority range validation, XSS URL rejection/normalization, and strict multi-tenancy isolation.
   - `test_notes.py` (6 tests): Modular notes CRUD, LIFO ordering, cascade delete, multi-tenancy isolation, and 50-char title validation.
+  - `test_profile.py` (7 tests): Profile `GET`/`PATCH` defaults without password leak, partial updates, `current_password` verification on email change, avatar validation/removal, `onboarding_completed`, and field length caps (`35`/`50`/`100`).
   - `test_timeline.py` (9 tests): Initial milestone auto-creation, status-change milestone tracking, chronological ordering, manual CRUD, 500-char note cap, legacy >500-char serialization resilience, 10-milestone limit, and multi-tenancy isolation.
 
 ### 2. Top Layer: End-to-End Tests (Playwright)
-- **Cross-Browser:** 54 test specs executed across **Chromium**, **Firefox**, and **WebKit (Safari)** (**162 total executions**), configured with `reducedMotion: "reduce"` for deterministic modal testing.
+- **Cross-Browser:** 59 test specs executed across **Chromium**, **Firefox**, and **WebKit (Safari)** (**177 total executions**), configured with `reducedMotion: "reduce"` for deterministic modal testing.
 - **Domain-Organized Suites & Page Object Model (`tests/pages/`):**
-  - **`tests/auth/`**: Auth flows, tabbed login/register, 401 expiration handling, and instant HTTP `afterEach` test-user teardown (`deleteUserByCredentials`).
+  - **`tests/auth/`**: Auth flows, tabbed login/register, 3-slide `WelcomeView` onboarding + `Skip setup`, 401 expiration handling, and instant HTTP `afterEach` test-user teardown (`deleteUserByCredentials`).
   - **`tests/landing/`**: 3-tab Landing Page, interactive sandbox, and native browser Back/Forward history assertions.
   - **`tests/applications/`**: Core CRUD, Master-Detail (`JobFormView`/`JobDetailView`), Cards vs. Table pagination, Toolbar filters, Modular Notes (`modular-notes.spec.ts`), Extra Fields & Leaflet Map with mocked Nominatim (`job-extra-fields.spec.ts`), and Stage Timeline (`timeline.spec.ts`).
+  - **`tests/profile/`**: `ProfilePage` POM covering Read/Edit profile flows, avatar upload/removal, notification toggles, password-verified email change, and cascade account deletion.
 
 ---
 
@@ -126,13 +130,16 @@ Job-Tracker/
 │   │   └── auth.py                      # bcrypt hashing & JWT verification
 │   ├── scripts/
 │   │   └── clean_test_users.py          # Utility CLI (`npm run test:clean`) to purge test users
-│   ├── tests/                           # 30 Pytest tests (auth, jobs, notes, timeline)
+│   ├── tests/                           # 37 Pytest tests (auth, jobs, notes, profile, timeline)
 │   └── requirements.txt                 # Pinned Python dependencies
 ├── src/
+│   ├── assets/
+│   │   └── lux/                         # Official BriefBulb mascot Lux illustrations & videos
 │   ├── components/
-│   │   ├── auth/                        # AuthView (tabbed Login/Register)
+│   │   ├── auth/                        # AuthView (tabbed Login/Register), WelcomeView (3-slide Lux onboarding)
 │   │   ├── landing/                     # LandingView (Overview, Live Sandbox, How It Works)
 │   │   ├── dashboard/                   # Sidebar, DashboardView, StatsBanner
+│   │   ├── profile/                     # ProfileView, ConfirmDeleteAccountModal
 │   │   ├── applications/                # JobList, JobItem, JobTable, JobDetailView, JobFormView,
 │   │   │   │                            # NoteModal, JobDescriptionModal, TimelineEventModal,
 │   │   │   │                            # OfficeMapModal, LeafletMapCanvas, ConfirmDeleteNoteModal
@@ -144,12 +151,13 @@ Job-Tracker/
 │   │   └── ui/                          # CharacterCounter, ConfirmDeleteModal, SalaryRangeInput,
 │   │                                    # StarRating, StatusBadge, WorkModeBadge, Card
 │   ├── services/                        # API clients (authApi.ts, jobsApi.ts)
-│   ├── utils/                           # dateUtils.ts, salary.ts, urlUtils.ts
-│   └── types/                           # TypeScript domain types (job.ts)
+│   ├── utils/                           # dateUtils.ts, imageUtils.ts, salary.ts, urlUtils.ts
+│   └── types/                           # TypeScript domain types (job.ts, user.ts)
 ├── tests/
-│   ├── pages/                           # POM classes (LandingPage, AuthPage, DashboardPage)
-│   ├── auth/                            # Auth & self-deletion cleanup E2E specs
+│   ├── pages/                           # POM classes (LandingPage, AuthPage, DashboardPage, ProfilePage)
+│   ├── auth/                            # Auth, 3-slide onboarding & self-deletion E2E specs
 │   ├── landing/                         # Landing page & history navigation E2E specs
+│   ├── profile/                         # User profile, avatar, email & account deletion E2E specs
 │   ├── applications/                    # CRUD, Master-Detail, Notes, Extra Fields, Map & Timeline specs
 │   └── helpers.ts                       # Shared API auth setup & teardown helpers
 ├── docker-compose.yml                   # PostgreSQL 18 container with persistent volume
@@ -198,7 +206,7 @@ In a new terminal (from the project root):
 npm install
 npm run dev
 ```
-Open `http://localhost:5173` to explore Job Tracker.
+Open `http://localhost:5173` to explore BriefBulb.
 
 ---
 
@@ -210,12 +218,12 @@ pytest backend
 ```
 
 ### End-to-End Tests (Playwright)
-Run fast local feedback on Chromium (54 tests):
+Run fast local feedback on Chromium (59 tests):
 ```bash
 npm run test:e2e
 ```
 
-Run the full cross-browser suite across Chromium, Firefox, and WebKit (162 executions):
+Run the full cross-browser suite across Chromium, Firefox, and WebKit (177 executions):
 ```bash
 npm run test:e2e:all
 ```
@@ -244,8 +252,8 @@ Every push and pull request to `main` triggers the GitHub Actions workflow (`.gi
 1. Spawns an ephemeral PostgreSQL 18 service container with health checks.
 2. Installs Node.js and Python dependencies.
 3. Installs Playwright browser binaries for Chromium, Firefox, and WebKit.
-4. Executes the **Pytest** backend suite (30 tests).
-5. Executes the full **Playwright E2E** suite across all 3 browser engines (162 executions).
+4. Executes the **Pytest** backend suite (37 tests).
+5. Executes the full **Playwright E2E** suite across all 3 browser engines (177 executions).
 6. Uploads the Playwright HTML test report as a build artifact.
 
 ---
